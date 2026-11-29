@@ -1,7 +1,7 @@
 -- Database schema script 
 
 -- Create database
-CREATE DATABASE IF NOT EXISTS mymovie_ranker; 
+CREATE DATABASE IF NOT EXISTS movie_ranker;
 USE movie_ranker; 
 
 -- Reset database when schema changes 
