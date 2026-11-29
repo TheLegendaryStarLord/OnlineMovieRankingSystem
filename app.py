@@ -18,7 +18,7 @@ def SignIn():
 def title():
     if request.method == "POST":
         movieSearchQuery = request.form.get("title")
-        return f"you requested {movieSearchQuery}"
+        return render_template('SearchResults.html')
 
 @app.route('/login', methods=["GET","POST"])
 def login():
