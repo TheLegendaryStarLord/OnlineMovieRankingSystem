@@ -18,6 +18,10 @@ def SignUp():
 def SignIn():
     return render_template('SignIn.html')
 
+@app.route('/Profile')
+def Profile():
+    return render_template('Profilepage.html')
+
 @app.route('/title', methods=["GET","POST"])
 def title():
     if request.method == "POST" and \

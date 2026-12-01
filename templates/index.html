@@ -15,10 +15,23 @@
         class="site-container grid grid-cols-3 justify-between items-center bg-gray-900 px-3 py-4 text-purple-800 border-b-3 border-purple-900">
         <div>
             <a href="/">
-            <h1 class="text-xl font-bold">MovieMinds</h1>
-            <i class="text-sm font-semibold">"What did you think of the movie?"</i>
+                <h1 class="text-xl font-bold">MovieMinds</h1>
+                <i class="text-sm font-semibold">"What did you think of the movie?"</i>
             </a>
         </div>
+        {% if session.loggedin == True: %}
+        
+        <div
+            class="container justify-self-end border border-3 border-purple-800 bg-purple-900 rounded-full w-1/2 h-2/3 text-black text-sm grid grid-cols-1 col-start-3">
+            <a href="/Profile" class="w-full rounded-full h-full">
+                <button type="button"
+                    class="cursor-pointer bg-purple-400 hover:bg-purple-900 rounded-full w-full h-full">
+                    <i class="font-semibold">Profile Page</i>
+                </button>
+            </a>
+        </div>
+
+        {% else %}
         <div
             class="col-start-3 container justify-self-end border border-3 border-purple-900 bg-purple-900 rounded-full w-1/2 h-2/3 text-black text-sm grid grid-cols-2 gap-1">
             <a href="/SignUp" class="w-full rounded-l-full">
@@ -34,6 +47,7 @@
                 </button>
             </a>
         </div>
+        {% endif %}
     </header>
 
     <main class="flex h-screen justify-center items-center max-h-1/2">
