@@ -1,9 +1,10 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, session, redirect, url_for
 from dao import movie_dao, review_dao, user_dao, watchlist_dao
 from services import auth_service
 from database.connection import get_connection
 
 app = Flask(__name__)
+app.secret_key = 'secret_key'
 
 @app.route('/')
 def home():
@@ -33,9 +34,30 @@ def login():
         loginEmail = request.form.get("loginEmail")
         loginPassword = request.form.get("loginPassword")
 
-        msg = auth_service.login_user(loginEmail, loginPassword)
+        user = auth_service.login_user(loginEmail, loginPassword)
+        if user is None:
+            return f'login failed'
 
-        return f"Login Info {loginEmail} {loginPassword} {msg}"
+        account = user_dao.get_user_by_email(loginEmail)
+
+        if account:
+            session['loggedin'] = True
+            session['UserID'] = account['UserID']
+            session['Username'] = account['Username']
+            session['Email'] = account['Email']
+            session['ProfileIMG'] = account['ProfileIMG']
+
+        return render_template('Profilepage.html')
+
+@app.route('/logout')
+def logout():
+    session.pop('loggedin', None)
+    session.pop('UserID', None)
+    session.pop('Username', None)
+    session.pop('Email', None)
+    session.pop('ProfileIMG', None)
+
+    return redirect(url_for('SignIn'))
 
 @app.route('/signUp', methods=["GET","POST"])
 def signUp():
@@ -53,9 +75,7 @@ def signUp():
 
         user_id, msg = auth_service.register_user(signUpUsername, signUpEmail, signUpPassword, signUpPassword2)
 
-        return render_template(
-        'index.html',
-        msg=msg )
+        return f"{user_id} {msg}"
 
 if __name__ == '__main__':
     app.run(debug=True)
