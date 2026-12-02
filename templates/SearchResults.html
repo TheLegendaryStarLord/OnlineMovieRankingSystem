@@ -84,11 +84,11 @@
                         <tbody>
                             {%for bingus in searchTitle%}
                             <tr>
-                                <td class="border-y-1  border-gray-400">{{bingus.Name}}</td>
-                                <td class="border-y-1  border-gray-400">{{bingus.MatureRating}}</td>
-                                <td class="border-y-1  border-gray-400">{{bingus.AvgReview}}</td>
-                                <td class="border-y-1  border-gray-400">{{bingus.ReleaseDate}}</td>
-                                <td class="border-y-1  border-gray-400">{{bingus.Language}}</td>
+                                <td class="border-y-1 border-gray-400"><a href="{{ url_for('reviews', MovieID = bingus.MovieID)}}">{{bingus.Name}}</td>
+                                <td class="border-y-1 border-gray-400">{{bingus.MatureRating}}</td>
+                                <td class="border-y-1 border-gray-400">{{bingus.AvgReview}}</td>
+                                <td class="border-y-1 border-gray-400">{{bingus.ReleaseDate}}</td>
+                                <td class="border-y-1 border-gray-400">{{bingus.Language}}</td>
                                 {%endfor%}
                             </tr>
                         </tbody>

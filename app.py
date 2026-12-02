@@ -34,6 +34,12 @@ def title():
         searchTitle = movie_dao.search_movies(movieSearchQuery)
         return render_template('SearchResults.html', searchTitle=searchTitle)
 
+@app.route('/reviews/<MovieID>', methods=["GET","POST"])
+def reviews(MovieID):
+    detailOf = movie_dao.get_movie(MovieID);
+    
+    return render_template('reviews.html', detailOf=detailOf)
+
 @app.route('/login', methods=["GET","POST"])
 def login():
     if request.method == "POST" and \
