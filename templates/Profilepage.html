@@ -19,7 +19,7 @@
             </a>
         </div>
         {% if session.loggedin == True: %}
-        
+
         <div
             class="container justify-self-end border border-3 border-purple-800 bg-purple-900 rounded-full w-1/2 h-2/3 text-black text-sm grid grid-cols-1 col-start-3">
             <a href="/Profile" class="w-full rounded-full h-full">
@@ -51,22 +51,39 @@
 
     <main class="flex h-screen items-center justify-center">
         <div
-            class="grid grid-flow-row grid-col-2 bg-gray-900 border-double border-3 border-purple-900 container py-5 px-5 text-center rounded-lg">
+            class="grid grid-flow-row grid-col-2 bg-gray-900 border-double border-3 border-purple-900 container h-3/4 py-5 px-5 text-center rounded-lg">
             <div class="flex font-mono font-bold justify-around">
                 <div class="border border-double border-purple-900 rounded">{{ session.ProfileIMG }}</div>
-                <div class="grid grid-flow-row grid-col-1 gap-5 p-5 rounded bg-purple-400">
-                    <div class="border border-double rounded border-purple-900 bg-purple-900 px-3">{{ session.Username }}</div>
-                    <div class="border border-double rounded border-purple-900 bg-purple-900 px-3">{{ session.Email }}
+                <div class ="flex items-center justify-center">
+                    <div class="grid grid-flow-row grid-col-1 p-5 gap-5 rounded bg-purple-400 items-center justify-center">
+                        <div
+                            class="border border-double rounded container border-purple-900 bg-purple-900 px-3 py-2">
+                            {{ session.Username
+                            }}</div>
+                        <div
+                            class="border border-double rounded container border-purple-900 bg-purple-900 px-3 py-2">
+                            {{ session.Email }}
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class=" container border border-red-500 rounded justify-center w-1/2 items-center my-5 place-self-center">
-                <a href="{{ url_for('logout')}}" class="w-full rounded-l-full">
-                    <button type="button"
-                        class="cols-start-2 cursor-pointer bg-red-300 hover:bg-red-900 rounded w-full h-full">
-                        <i class="row-start-2 col-start-2 font-semibold">Logout</i>
-                    </button>
-                </a>
+            <div class="w-1/3 place-self-center grid grid-col-1 grid-rows-flow">
+                <div class=" container border border-purple-500 rounded my-5">
+                    <a href="{{ url_for('watchlist')}}" class="w-full rounded-l-full">
+                        <button type="button"
+                            class="cols-start-2 cursor-pointer bg-purple-300 hover:bg-purple-900 rounded w-full h-full">
+                            <i class="row-start-2 col-start-2 font-semibold">View Watchlist</i>
+                        </button>
+                    </a>
+                </div>
+                <div class=" container border border-red-500 rounded">
+                    <a href="{{ url_for('logout')}}" class="w-full rounded-l-full">
+                        <button type="button"
+                            class="cols-start-2 cursor-pointer bg-red-300 hover:bg-red-900 rounded w-full h-full">
+                            <i class="row-start-2 col-start-2 font-semibold">Logout</i>
+                        </button>
+                    </a>
+                </div>
             </div>
         </div>
     </main>

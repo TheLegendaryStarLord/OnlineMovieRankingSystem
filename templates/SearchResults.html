@@ -20,7 +20,7 @@
             </a>
         </div>
         {% if session.loggedin == True: %}
-        
+
         <div
             class="container justify-self-end border border-3 border-purple-800 bg-purple-900 rounded-full w-1/2 h-2/3 text-black text-sm grid grid-cols-1 col-start-3">
             <a href="/Profile" class="w-full rounded-full h-full">
@@ -63,7 +63,7 @@
                         id="submitButton"><i class="fa fa-search row-start-2 col-start-2"></i></button>
                 </form>
             </div>
-
+            
 
             <table id="searchResults"
                 class="table-fixed border border-2 rounded-lg border-seperate border-spacing-2 border-gray-400 bg-gray-500 overflow-auto w-3/4">
@@ -77,16 +77,18 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {%for bingus in searchTitle%}
                     <tr>
-                        <td>Spiderman: Far From Home</td>
-                        <td>T</td>
-                        <td>5/5</td>
-                        <td>December 9th 2024</td>
-                        <td>English</td>
+                        <td>{{bingus.Name}}</td>
+                        <td>{{bingus.MatureRating}}</td>
+                        <td>{{bingus.AvgReview}}</td>
+                        <td>{{bingus.ReleaseDate}}</td>
+                        <td>{{bingus.Language}}</td>
+                        {%endfor%}
                     </tr>
                 </tbody>
             </table>
-            
+
         </div>
     </main>
 </body>

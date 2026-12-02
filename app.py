@@ -22,12 +22,17 @@ def SignIn():
 def Profile():
     return render_template('Profilepage.html')
 
+@app.route('/watchlist')
+def watchlist():
+    return render_template('watchlist.html')
+
 @app.route('/title', methods=["GET","POST"])
 def title():
     if request.method == "POST" and \
         "title" in request.form:
         movieSearchQuery = request.form.get("title")
-        return render_template('SearchResults.html')
+        searchTitle = movie_dao.search_movies(movieSearchQuery)
+        return render_template('SearchResults.html', searchTitle=searchTitle)
 
 @app.route('/login', methods=["GET","POST"])
 def login():
