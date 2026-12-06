@@ -15,9 +15,16 @@ app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "dev-only-change-me")
 
 MAX_REVIEW_LENGTH = 2000
+SEARCH_LIMIT = 50
 
 
 # ---------- helpers ----------
+def find_movies(term):
+    """The one place movie search happens. Every page with a search box calls this,
+    so adding TMDB later means changing only this function."""
+    return movie_dao.search_movies((term or "").strip(), limit=SEARCH_LIMIT)
+
+
 def login_required(view):
     """For page routes: send signed-out visitors to the sign-in page."""
     @wraps(view)
@@ -170,7 +177,7 @@ def title():
     term = (request.form.get("title") or "").strip()
     return render_template(
         'SearchResults.html',
-        searchTitle=movie_dao.search_movies(term, limit=50),
+        searchTitle=find_movies(term),
         query=term,
     )
 
@@ -263,9 +270,17 @@ def remove_review(review_id):
 @app.route('/watchlist')
 @login_required
 def watchlist():
+    """The watchlist page. It also has a search box (/watchlist?q=...) so movies
+    can be found and added without leaving the page."""
+    items = watchlist_dao.get_watchlist(session["UserID"])
+    query = (request.args.get("q") or "").strip()
+    results = find_movies(query) if query else None
     return render_template(
         'watchlist.html',
-        watchlist=watchlist_dao.get_watchlist(session["UserID"]),
+        watchlist=items,
+        query=query,
+        results=results,
+        on_list={m["MovieID"] for m in items},
     )
 
 

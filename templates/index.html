@@ -52,16 +52,9 @@
 
     {% include 'components/flash.html' %}
 
+    {% from 'components/search_bar.html' import search_bar %}
     <main class="flex h-screen justify-center items-center max-h-1/2">
-        <div class="container max-w-1/2 h-1/10 bg-slate-500 border-3 border-slate-300 rounded-full grid grid-flow-col">
-            <form action="{{ url_for("title")}}" method="post" class="grid grid-flow-col gap-1 rounded-full">
-                <input class="text-lg w-full h-full rounded-l-full bg-slate-100 px-4" type="text" name="title"
-                    placeholder="Search...">
-                <button type="submit"
-                    class="cursor-pointer bg-slate-300 hover:bg-slate-400 grid grid-cols-3 grid-row-3 rounded-r-full"
-                    id="submitButton"><i class="fa fa-search row-start-2 col-start-2"></i></button>
-            </form>
-        </div>
+        {{ search_bar(url_for('title'), method='post', name='title', placeholder='Search...', extra_classes='h-1/10') }}
     </main>
 
     

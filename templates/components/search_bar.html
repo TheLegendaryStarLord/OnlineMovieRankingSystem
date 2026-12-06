@@ -1,0 +1,25 @@
+{#
+  Reusable search bar. Use it on any page:
+
+    {% from 'components/search_bar.html' import search_bar %}
+    {{ search_bar(url_for('title'), method='post', name='title', placeholder='Search...') }}
+
+  action        where the form is sent
+  method        'get' or 'post'
+  name          the name of the text field (what the route reads from the form or address)
+  value         text to show in the box, such as the previous search
+  placeholder   greyed-out hint text
+  required      True stops the browser from sending an empty search
+  extra_classes extra Tailwind classes for the outer box, for page-specific sizing
+#}
+{% macro search_bar(action, method='get', name='q', value='', placeholder='Search...', required=False, extra_classes='') %}
+<div class="container max-w-1/2 {{ extra_classes }} bg-slate-500 border-3 border-slate-300 rounded-full grid grid-flow-col">
+    <form action="{{ action }}" method="{{ method }}" class="grid grid-flow-col gap-1 rounded-full">
+        <input class="text-lg w-full h-full rounded-l-full bg-slate-100 px-4 text-black" type="text" name="{{ name }}"
+            value="{{ value }}" placeholder="{{ placeholder }}" {% if required %}required{% endif %}>
+        <button type="submit"
+            class="cursor-pointer bg-slate-300 hover:bg-slate-400 grid grid-cols-3 grid-row-3 rounded-r-full"
+            id="submitButton"><i class="fa fa-search row-start-2 col-start-2"></i></button>
+    </form>
+</div>
+{% endmacro %}

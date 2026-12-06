@@ -57,6 +57,55 @@
 
             <div class="text-xl font-bold">{{ session.Username }}'s Watchlist</div>
 
+            <!-- Search for a movie to add -->
+            {% from 'components/search_bar.html' import search_bar %}
+            <div class="flex justify-center">
+                {{ search_bar(url_for('watchlist'), method='get', name='q', value=query,
+                              placeholder='Search for a movie to add...', required=True) }}
+            </div>
+
+            {% if results is not none %}
+            <div class="text-xl font-bold">Results for "{{ query }}"</div>
+            {% if results %}
+            <table class="w-full table-fixed border-collapse border-gray-400 bg-gray-500">
+                <thead>
+                    <tr>
+                        <th class="border border-2 border-gray-400">Name</th>
+                        <th class="border border-2 border-gray-400">Average Review</th>
+                        <th class="border border-2 border-gray-400">Release Date</th>
+                        <th class="border border-2 border-gray-400"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movie in results %}
+                    <tr>
+                        <td class="border-y-1 border-gray-400">
+                            <a href="{{ url_for('reviews', MovieID=movie.MovieID) }}" class="underline">{{ movie.Name }}</a>
+                        </td>
+                        <td class="border-y-1 border-gray-400">{{ "%.1f"|format(movie.AvgReview) }}</td>
+                        <td class="border-y-1 border-gray-400">{{ movie.ReleaseDate }}</td>
+                        <td class="border-y-1 border-gray-400">
+                            {% if movie.MovieID in on_list %}
+                            <i class="font-semibold">On your watchlist</i>
+                            {% else %}
+                            <form action="{{ url_for('add_to_watchlist') }}" method="post">
+                                <input type="hidden" name="movie_id" value="{{ movie.MovieID }}">
+                                <input type="hidden" name="next" value="{{ request.full_path }}">
+                                <button type="submit" class="cursor-pointer bg-purple-300 hover:bg-purple-500 text-black px-3 py-2 rounded-md">
+                                    <i class="font-semibold">Add</i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div>No movies matched "{{ query }}".</div>
+            {% endif %}
+            {% endif %}
+
             {% if watchlist %}
             <table class="w-full table-fixed border-collapse border-gray-400 bg-gray-500">
                 <thead>
