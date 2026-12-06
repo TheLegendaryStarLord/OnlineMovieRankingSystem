@@ -50,6 +50,8 @@
         {% endif %}
     </header>
 
+    {% include 'components/flash.html' %}
+
     <main class="grid h-screen items-center justify-center">
         <div class="container h-3/4 max-h-3/4 border rounded-lg border-purple-900 bg-gray-900 p-10">
             <div class="h-1/10 mb-10 ">
@@ -84,13 +86,13 @@
                         <tbody>
                             {%for bingus in searchTitle%}
                             <tr>
-                                <td class="border-y-1 border-gray-400"><a href="{{ url_for('reviews', MovieID = bingus.MovieID)}}">{{bingus.Name}}</td>
+                                <td class="border-y-1 border-gray-400"><a href="{{ url_for('reviews', MovieID = bingus.MovieID)}}"></a>{{bingus.Name}}</td>
                                 <td class="border-y-1 border-gray-400">{{bingus.MatureRating}}</td>
                                 <td class="border-y-1 border-gray-400">{{bingus.AvgReview}}</td>
                                 <td class="border-y-1 border-gray-400">{{bingus.ReleaseDate}}</td>
                                 <td class="border-y-1 border-gray-400">{{bingus.Language}}</td>
-                                {%endfor%}
                             </tr>
+                            {%endfor%}
                         </tbody>
                     </table>
                 </div>

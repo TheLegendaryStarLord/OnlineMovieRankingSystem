@@ -1,0 +1,10 @@
+{# Shows messages from flash(). Add {% include 'components/flash.html' %} right after </header> on every page. #}
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="container p-4 text-center">
+    {% for message in messages %}
+    <p class="bg-purple-300 text-black font-semibold rounded-md p-4 my-5">{{ message }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}

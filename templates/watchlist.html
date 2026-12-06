@@ -49,10 +49,50 @@
         {% endif %}
     </header>
 
+    {% include 'components/flash.html' %}
+
     <main class="flex h-screen items-center justify-center">
         <div
-            class="grid grid-flow-row grid-col-2 bg-gray-900 border-double border-3 border-purple-900 container h-3/4 py-5 px-5 text-center rounded-lg">
+            class="grid grid-flow-row grid-col-2 bg-gray-900 border-double border-3 border-purple-900 container h-3/4 py-5 px-5 text-center rounded-lg overflow-y-auto text-white">
 
+            <div class="text-xl font-bold">{{ session.Username }}'s Watchlist</div>
+
+            {% if watchlist %}
+            <table class="w-full table-fixed border-collapse border-gray-400 bg-gray-500">
+                <thead>
+                    <tr>
+                        <th class="border border-2 border-gray-400">Name</th>
+                        <th class="border border-2 border-gray-400">Average Review</th>
+                        <th class="border border-2 border-gray-400">Release Date</th>
+                        <th class="border border-2 border-gray-400">Added</th>
+                        <th class="border border-2 border-gray-400"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movie in watchlist %}
+                    <tr>
+                        <td class="border-y-1 border-gray-400">
+                            <a href="{{ url_for('reviews', MovieID=movie.MovieID) }}" class="underline">{{ movie.Name }}</a>
+                        </td>
+                        <td class="border-y-1 border-gray-400">{{ "%.1f"|format(movie.AvgReview) }}</td>
+                        <td class="border-y-1 border-gray-400">{{ movie.ReleaseDate }}</td>
+                        <td class="border-y-1 border-gray-400">{{ movie.DateAdded.strftime('%b %d, %Y') }}</td>
+                        <td class="border-y-1 border-gray-400">
+                            <form action="{{ url_for('remove_from_watchlist') }}" method="post">
+                                <input type="hidden" name="movie_id" value="{{ movie.MovieID }}">
+                                <input type="hidden" name="next" value="{{ request.path }}">
+                                <button type="submit" class="cursor-pointer bg-red-300 hover:bg-red-900 text-black px-3 py-2 rounded-md">
+                                    <i class="font-semibold">Remove</i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div>Your watchlist is empty. Search for a movie and add it from its page.</div>
+            {% endif %}
         </div>
     </main>
 

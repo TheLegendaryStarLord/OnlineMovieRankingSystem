@@ -50,9 +50,100 @@
         {% endif %}
     </header>
 
+    {% include 'components/flash.html' %}
+
     <main class="grid h-screen items-center justify-center">
-        <div class="container h-3/4 max-h-3/4 border rounded-lg border-purple-900 bg-gray-900 p-10">
-            <div class="text-white font-bold"> {{ detailOf }} </div>
+        <div
+            class="container h-3/4 max-h-3/4 overflow-y-auto border rounded-lg border-purple-900 bg-gray-900 p-10 text-white">
+
+            <!-- Movie details -->
+            <div class="grid gap-4">
+                <div class="text-xl font-bold">{{ movie.Name }}</div>
+                <div class="text-sm">
+                    {{ movie.MatureRating }} | Released {{ movie.ReleaseDate }} | Language: {{ movie.Language }}
+                </div>
+                <div class="font-semibold">
+                    Average rating: {% if movie_reviews %}{{ "%.1f"|format(movie.AvgReview) }} / 5 ({{ movie_reviews|length }}
+                    review{{ 's' if movie_reviews|length != 1 }}){% else %}no reviews yet{% endif %}
+                </div>
+                <div>{{ movie.Description }}</div>
+
+                {% if session.loggedin == True: %}
+                <form action="{{ url_for('remove_from_watchlist' if on_watchlist else 'add_to_watchlist') }}"
+                    method="post">
+                    <input type="hidden" name="movie_id" value="{{ movie.MovieID }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button type="submit" class="cursor-pointer bg-purple-300 hover:bg-purple-500 text-black p-4 rounded-md">
+                        <i class="font-bold">{{ 'Remove from Watchlist' if on_watchlist else 'Add to Watchlist' }}</i>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+
+            <!-- Your review -->
+            <div class="grid gap-4 my-5">
+                {% if session.loggedin == True: %}
+                {% if my_review %}
+                <div class="text-xl font-bold">Your review</div>
+                <form action="{{ url_for('edit_review', review_id=my_review.ReviewID) }}" method="post"
+                    class="grid gap-4">
+                    <select name="star_rating" class="rounded-full bg-slate-100 py-2 px-3 text-purple-900">
+                        {% for n in [5, 4, 3, 2, 1] %}
+                        <option value="{{ n }}" {% if my_review.StarRating==n %}selected{% endif %}>{{ n }} star{{ 's' if n != 1 }}</option>
+                        {% endfor %}
+                    </select>
+                    <textarea name="content" rows="4" maxlength="2000" required
+                        class="w-full rounded-lg bg-slate-100 p-4 text-purple-900">{{ my_review.Content }}</textarea>
+                    <button type="submit" class="cursor-pointer bg-purple-300 hover:bg-purple-500 text-black p-4 rounded-md">
+                        <i class="font-bold">Update review</i>
+                    </button>
+                </form>
+                <form action="{{ url_for('remove_review', review_id=my_review.ReviewID) }}" method="post">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button type="submit" class="cursor-pointer bg-red-300 hover:bg-red-900 text-black p-4 rounded-md">
+                        <i class="font-bold">Delete review</i>
+                    </button>
+                </form>
+                {% else %}
+                <div class="text-xl font-bold">Write a review</div>
+                <form action="{{ url_for('add_review') }}" method="post" class="grid gap-4">
+                    <input type="hidden" name="movie_id" value="{{ movie.MovieID }}">
+                    <select name="star_rating" class="rounded-full bg-slate-100 py-2 px-3 text-purple-900">
+                        {% for n in [5, 4, 3, 2, 1] %}
+                        <option value="{{ n }}">{{ n }} star{{ 's' if n != 1 }}</option>
+                        {% endfor %}
+                    </select>
+                    <textarea name="content" rows="4" maxlength="2000" required placeholder="What did you think?"
+                        class="w-full rounded-lg bg-slate-100 p-4 text-purple-900"></textarea>
+                    <button type="submit" class="cursor-pointer bg-purple-300 hover:bg-purple-500 text-black p-4 rounded-md">
+                        <i class="font-bold">Post review</i>
+                    </button>
+                </form>
+                {% endif %}
+                {% else %}
+                <div><a href="/SignIn" class="underline">Sign in</a> to write a review or add this movie to your
+                    watchlist.</div>
+                {% endif %}
+            </div>
+
+            <!-- All reviews -->
+            <div class="grid gap-4 my-5">
+                <div class="text-xl font-bold">Reviews</div>
+                {% for r in movie_reviews %}
+                <div class="border border-purple-900 rounded-lg p-4">
+                    <div class="font-semibold">
+                        {{ r.Username }}{% if my_review and r.ReviewID == my_review.ReviewID %} (you){% endif %}
+                        - {{ '★' * r.StarRating }} ({{ r.StarRating }}/5)
+                    </div>
+                    <div class="text-sm">
+                        {{ r.PublishedDate.strftime('%b %d, %Y') }}{% if r.UpdateDate != r.PublishedDate %} (edited {{ r.UpdateDate.strftime('%b %d, %Y') }}){% endif %}
+                    </div>
+                    <div>{{ r.Content }}</div>
+                </div>
+                {% else %}
+                <div>No reviews yet. Be the first!</div>
+                {% endfor %}
+            </div>
         </div>
     </main>
 </body>

@@ -49,9 +49,11 @@
         {% endif %}
     </header>
 
+    {% include 'components/flash.html' %}
+
     <main class="flex h-screen items-center justify-center">
         <div
-            class="grid grid-flow-row grid-col-2 bg-gray-900 border-double border-3 border-purple-900 container h-3/4 py-5 px-5 text-center rounded-lg">
+            class="grid grid-flow-row grid-col-2 gap-5 bg-gray-900 border-double border-3 border-purple-900 container h-3/4 py-5 px-5 text-center rounded-lg overflow-y-auto text-white">
             <div class="flex font-mono font-bold justify-around">
                 <div class="border border-double border-purple-900 rounded">{{ session.ProfileIMG }}</div>
                 <div class ="flex items-center justify-center">
@@ -84,6 +86,50 @@
                         </button>
                     </a>
                 </div>
+            </div>
+
+            <!-- Edit account info -->
+            <div class="grid gap-4 justify-center">
+                <div class="text-xl font-bold">Edit your info</div>
+                <form action="{{ url_for('update_profile') }}" method="post" class="grid gap-4">
+                    <input class="shadow text-lg w-full rounded-full bg-slate-100 py-2 px-3 text-purple-900" type="text"
+                        name="username" value="{{ session.Username }}" maxlength="50" required>
+                    <input class="shadow text-lg w-full rounded-full bg-slate-100 py-2 px-3 text-purple-900" type="email"
+                        name="email" value="{{ session.Email }}" required>
+                    <button type="submit" class="cursor-pointer bg-purple-300 hover:bg-purple-500 text-black p-4 rounded-md">
+                        <i class="font-bold">Save changes</i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- This user's reviews -->
+            <div class="grid gap-4">
+                <div class="text-xl font-bold">My reviews</div>
+                {% for r in my_reviews %}
+                <div class="border border-purple-900 rounded-lg p-4 grid gap-2">
+                    <div class="font-semibold">
+                        <a href="{{ url_for('reviews', MovieID=r.MovieID) }}" class="underline">{{ r.Name }}</a>
+                        - {{ '★' * r.StarRating }} ({{ r.StarRating }}/5)
+                    </div>
+                    <div class="text-sm">{{ r.PublishedDate.strftime('%b %d, %Y') }}</div>
+                    <div>{{ r.Content }}</div>
+                    <div class="flex gap-4 justify-center">
+                        <a href="{{ url_for('reviews', MovieID=r.MovieID) }}">
+                            <button type="button" class="cursor-pointer bg-purple-300 hover:bg-purple-500 text-black px-3 py-2 rounded-md">
+                                <i class="font-semibold">Edit</i>
+                            </button>
+                        </a>
+                        <form action="{{ url_for('remove_review', review_id=r.ReviewID) }}" method="post">
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="cursor-pointer bg-red-300 hover:bg-red-900 text-black px-3 py-2 rounded-md">
+                                <i class="font-semibold">Delete</i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <div>You haven't reviewed any movies yet. Search for a movie to write your first review.</div>
+                {% endfor %}
             </div>
         </div>
     </main>

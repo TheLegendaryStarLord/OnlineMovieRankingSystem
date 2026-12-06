@@ -50,6 +50,8 @@
         {% endif %}
     </header>
 
+    {% include 'components/flash.html' %}
+
     <main class="flex h-screen justify-center items-center max-h-1/2">
         <div class="container max-w-1/2 h-1/10 bg-slate-500 border-3 border-slate-300 rounded-full grid grid-flow-col">
             <form action="{{ url_for("title")}}" method="post" class="grid grid-flow-col gap-1 rounded-full">
