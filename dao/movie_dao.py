@@ -26,6 +26,53 @@ def add_movie(movie_id, name, description, mature_rating, release_date,
     finally:
         conn.close()
 
+# IMPORT FROM TMDB
+def save_tmdb_movie(movie):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    poster_path = movie.get("poster_path")
+
+    if poster_path:
+        poster_image = f"https://image.tmdb.org/t/p/w500{poster_path}"
+    else:
+        poster_image = "/static/images/no_poster.png"
+
+    sql = """
+        INSERT INTO Movies
+        (
+            MovieID,
+            Name,
+            Description,
+            MatureRating,
+            ReleaseDate,
+            Language,
+            PosterIMG
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
+        ON DUPLICATE KEY UPDATE
+            Name = VALUES(Name),
+            Description = VALUES(Description),
+            ReleaseDate = VALUES(ReleaseDate),
+            Language = VALUES(Language),
+            PosterIMG = VALUES(PosterIMG)
+    """
+
+    values = (
+        movie["id"],
+        movie["title"],
+        movie.get("overview") or "No description available.",
+        "NR",
+        movie.get("release_date") or None,
+        movie.get("original_language") or None,
+        poster_image
+    )
+
+    cursor.execute(sql, values)
+    connection.commit()
+
+    cursor.close()
+    connection.close()
 
 # READ
 def get_movie(movie_id):

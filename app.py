@@ -8,6 +8,7 @@ from mysql.connector import IntegrityError
 
 from dao import movie_dao, review_dao, user_dao, watchlist_dao
 from services import auth_service
+from services import tmdb_client
 
 load_dotenv()
 
@@ -20,9 +21,12 @@ SEARCH_LIMIT = 50
 
 # ---------- helpers ----------
 def find_movies(term):
-    """The one place movie search happens. Every page with a search box calls this,
-    so adding TMDB later means changing only this function."""
-    return movie_dao.search_movies((term or "").strip(), limit=SEARCH_LIMIT)
+    term = (term or "").strip()
+
+    if not term:
+        return []
+
+    return tmdb_client.search_movies(term)[:SEARCH_LIMIT]
 
 
 def login_required(view):
@@ -179,6 +183,22 @@ def title():
         'SearchResults.html',
         searchTitle=find_movies(term),
         query=term,
+    )
+
+@app.route('/movies/import', methods=["POST"])
+def import_movie():
+    movie_id = to_int(request.form.get("tmdb_id"))
+
+    if movie_id is None:
+        flash("Invalid movie.")
+        return redirect(url_for("home"))
+
+    movie = tmdb_client.get_movie(movie_id)
+
+    movie_dao.save_tmdb_movie(movie)
+
+    return redirect(
+        url_for("reviews", MovieID=movie_id)
     )
 
 
