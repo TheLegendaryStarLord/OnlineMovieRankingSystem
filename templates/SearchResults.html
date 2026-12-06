@@ -35,11 +35,11 @@
                     class="table-fixed w-full border border-2 border-collapse border-spacing-2 border-gray-400 bg-gray-500 text-white">
                     <thead class="sticky top-0">
                         <tr>
-                            <th class="border border-2 border-gray-400 bg-slate-500 px-3 py-3 text-start">Name</th>
-                            <th class="border border-2 border-gray-400 bg-slate-500 px-3 py-3">Mature Rating</th>
-                            <th class="border border-2 border-gray-400 bg-slate-500 px-3 py-3">Average Review</th>
-                            <th class="border border-2 border-gray-400 bg-slate-500 px-3 py-3">Release Date</th>
-                            <th class="border border-2 border-gray-400 bg-slate-500 px-3 py-3">Language</th>
+                            <th>Name</th>
+                            <th>TMDB Rating</th>
+                            <th>Release Date</th>
+                            <th>Language</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                 </table>
@@ -47,15 +47,36 @@
                 <div class="flex-1 overflow-y-auto overflow-x-auto text-end">
                     <table class="w-full table-fixed border-1 border-collapse border-gray-400 bg-gray-500 text-white">
                         <tbody>
-                            {%for bingus in searchTitle%}
+                            {% for movie in searchTitle %}
                             <tr>
-                                <td class="border-y-1 border-gray-400 px-3 py-3 text-start"><a href="{{ url_for('reviews', MovieID = bingus.MovieID)}}" class="underline">{{bingus.Name}}</a></td>
-                                <td class="border-y-1 border-gray-400">{{bingus.MatureRating}}</td>
-                                <td class="border-y-1 border-gray-400">{{bingus.AvgReview}}</td>
-                                <td class="border-y-1 border-gray-400">{{bingus.ReleaseDate}}</td>
-                                <td class="border-y-1 border-gray-400">{{bingus.Language}}</td>
+                                <td class="border-y-1 border-gray-400 px-3 py-3 text-start">
+                                    {{ movie.title }}
+                                </td>
+
+                                <td class="border-y-1 border-gray-400 px-3 py-3">
+                                    {{ movie.vote_average }}
+                                </td>
+
+                                <td class="border-y-1 border-gray-400 px-3 py-3">
+                                    {{ movie.release_date or "Unknown" }}
+                                </td>
+
+                                <td class="border-y-1 border-gray-400 px-3 py-3">
+                                    {{ movie.original_language }}
+                                </td>
+
+                                <td class="border-y-1 border-gray-400 px-3 py-3">
+                                    <form action="{{ url_for('import_movie') }}" method="post">
+                                        <input type="hidden" name="tmdb_id" value="{{ movie.id }}">
+
+                                        <button type="submit"
+                                            class="cursor-pointer rounded-md bg-purple-300 px-3 py-2 font-semibold text-black">
+                                            Add movie
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
-                            {%endfor%}
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
