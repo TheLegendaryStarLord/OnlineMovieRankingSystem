@@ -4,136 +4,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MovieOpinions</title>
+    <title>MovieMinds — Profile</title>
     <link href="../static/output.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 </head>
 
-<body class="bg-gradient-to-r from-gray-900 to-purple-900">
-    <header
-        class="site-container grid grid-cols-3 justify-between items-center bg-gray-900 px-3 py-4 text-purple-800 border-b-3 border-purple-900">
-        <div>
-            <a href="/">
-                <h1 class="text-xl font-bold">MovieMinds</h1>
-                <i class="text-sm font-semibold">"What did you think of the movie?"</i>
-            </a>
-        </div>
-        {% if session.loggedin == True: %}
-
-        <div
-            class="container justify-self-end border border-3 border-purple-800 bg-purple-900 rounded-full w-1/2 h-2/3 text-black text-sm grid grid-cols-1 col-start-3">
-            <a href="/Profile" class="w-full rounded-full h-full">
-                <button type="button"
-                    class="cursor-pointer bg-purple-400 hover:bg-purple-900 rounded-full w-full h-full">
-                    <i class="font-semibold">Profile Page</i>
-                </button>
-            </a>
-        </div>
-
-        {% else %}
-        <div
-            class="col-start-3 container justify-self-end border border-3 border-purple-900 bg-purple-900 rounded-full w-1/2 h-2/3 text-black text-sm grid grid-cols-2 gap-1">
-            <a href="/SignUp" class="w-full rounded-l-full">
-                <button type="button"
-                    class="cols-start-1 cursor-pointer bg-purple-400 hover:bg-purple-900 rounded-l-full w-full h-full">
-                    <i class="row-start-2 col-start-2 font-semibold">Sign Up</i>
-                </button>
-            </a>
-            <a href="/SignIn" class="w-full rounded-l-full">
-                <button type="button"
-                    class="cols-start-2 cursor-pointer bg-purple-400 hover:bg-purple-900 rounded-r-full w-full h-full">
-                    <i class="row-start-2 col-start-2 font-semibold">Sign In</i>
-                </button>
-            </a>
-        </div>
-        {% endif %}
-    </header>
-
+<body class="bg-gradient-to-br from-gray-900 to-purple-900 text-white">
+    {% include 'components/header.html' %}
     {% include 'components/flash.html' %}
 
-    <main class="flex h-screen items-center justify-center">
-        <div
-            class="grid grid-flow-row grid-col-2 gap-5 bg-gray-900 border-double border-3 border-purple-900 container h-3/4 py-5 px-5 text-center rounded-lg overflow-y-auto text-white">
-            <div class="flex font-mono font-bold justify-around">
-                <div class="border border-double border-purple-900 rounded">{{ session.ProfileIMG }}</div>
-                <div class ="flex items-center justify-center">
-                    <div class="grid grid-flow-row grid-col-1 p-5 gap-5 rounded bg-purple-400 items-center justify-center">
-                        <div
-                            class="border border-double rounded container border-purple-900 bg-purple-900 px-3 py-2">
-                            {{ session.Username
-                            }}</div>
-                        <div
-                            class="border border-double rounded container border-purple-900 bg-purple-900 px-3 py-2">
-                            {{ session.Email }}
+    <main class="min-h-screen px-4 py-12">
+        <section class="mx-auto max-w-6xl overflow-hidden rounded-lg border border-purple-800 bg-gray-900 text-white shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-6 border-b border-purple-800 px-6 py-8">
+                <div class="flex items-center gap-5">
+                    <div class="flex h-20 w-20 items-center justify-center rounded-full bg-purple-400 text-3xl font-bold text-black">
+                        {{ session.Username[0]|upper }}
+                    </div>
+                    <div>
+                        <div class="text-sm font-semibold uppercase text-purple-300">Your profile</div>
+                        <h1 class="text-3xl font-bold">{{ session.Username }}</h1>
+                        <p class="text-slate-300">{{ session.Email }}</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ url_for('watchlist') }}" class="rounded-md bg-purple-400 px-4 py-3 font-semibold text-black hover:bg-purple-300">View watchlist</a>
+                    <a href="{{ url_for('logout') }}" class="rounded-md bg-red-300 px-4 py-3 font-semibold text-black hover:bg-red-200">Log out</a>
+                </div>
+            </div>
+
+            <div class="grid gap-8 p-6 md:grid-cols-3">
+                <section class="rounded-lg border border-slate-500 bg-gray-500 p-6 text-white md:col-span-1">
+                    <div class="mb-5">
+                        <h2 class="text-xl font-bold">Account settings</h2>
+                        <p class="mt-1 text-sm text-slate-100">Update your account information.</p>
+                    </div>
+                    <form action="{{ url_for('update_profile') }}" method="post" class="grid gap-4">
+                        <div>
+                            <label for="profile-username" class="mb-1 block text-sm font-semibold">Username</label>
+                            <input id="profile-username" class="w-full rounded-md bg-slate-100 px-3 py-3 text-purple-900 shadow outline-none" type="text"
+                                name="username" value="{{ session.Username }}" maxlength="50" required>
                         </div>
-                    </div>
-                </div>
-            </div>
-            <div class="w-1/3 place-self-center grid grid-col-1 grid-rows-flow">
-                <div class=" container border border-purple-500 rounded my-5">
-                    <a href="{{ url_for('watchlist')}}" class="w-full rounded-l-full">
-                        <button type="button"
-                            class="cols-start-2 cursor-pointer bg-purple-300 hover:bg-purple-900 rounded w-full h-full">
-                            <i class="row-start-2 col-start-2 font-semibold">View Watchlist</i>
+                        <div>
+                            <label for="profile-email" class="mb-1 block text-sm font-semibold">Email address</label>
+                            <input id="profile-email" class="w-full rounded-md bg-slate-100 px-3 py-3 text-purple-900 shadow outline-none" type="email"
+                                name="email" value="{{ session.Email }}" required>
+                        </div>
+                        <button type="submit" class="cursor-pointer rounded-md bg-purple-300 px-4 py-3 font-bold text-black hover:bg-purple-200">
+                            Save changes
                         </button>
-                    </a>
-                </div>
-                <div class=" container border border-red-500 rounded">
-                    <a href="{{ url_for('logout')}}" class="w-full rounded-l-full">
-                        <button type="button"
-                            class="cols-start-2 cursor-pointer bg-red-300 hover:bg-red-900 rounded w-full h-full">
-                            <i class="row-start-2 col-start-2 font-semibold">Logout</i>
-                        </button>
-                    </a>
-                </div>
-            </div>
+                    </form>
+                </section>
 
-            <!-- Edit account info -->
-            <div class="grid gap-4 justify-center">
-                <div class="text-xl font-bold">Edit your info</div>
-                <form action="{{ url_for('update_profile') }}" method="post" class="grid gap-4">
-                    <input class="shadow text-lg w-full rounded-full bg-slate-100 py-2 px-3 text-purple-900" type="text"
-                        name="username" value="{{ session.Username }}" maxlength="50" required>
-                    <input class="shadow text-lg w-full rounded-full bg-slate-100 py-2 px-3 text-purple-900" type="email"
-                        name="email" value="{{ session.Email }}" required>
-                    <button type="submit" class="cursor-pointer bg-purple-300 hover:bg-purple-500 text-black p-4 rounded-md">
-                        <i class="font-bold">Save changes</i>
-                    </button>
-                </form>
-            </div>
+                <section class="grid gap-4 md:col-span-2">
+                    <div class="flex items-end justify-between border-b border-slate-500 pb-3">
+                        <div>
+                            <h2 class="text-2xl font-bold">My reviews</h2>
+                            <p class="mt-1 text-sm text-slate-300">Your thoughts on the movies you have watched.</p>
+                        </div>
+                        <div class="rounded-full bg-purple-400 px-3 py-1 text-sm font-bold text-black">{{ my_reviews|length }}</div>
+                    </div>
 
-            <!-- This user's reviews -->
-            <div class="grid gap-4">
-                <div class="text-xl font-bold">My reviews</div>
-                {% for r in my_reviews %}
-                <div class="border border-purple-900 rounded-lg p-4 grid gap-2">
-                    <div class="font-semibold">
-                        <a href="{{ url_for('reviews', MovieID=r.MovieID) }}" class="underline">{{ r.Name }}</a>
-                        - {{ '★' * r.StarRating }} ({{ r.StarRating }}/5)
+                    {% for r in my_reviews %}
+                    <article class="grid gap-3 rounded-lg border border-slate-500 bg-gray-500 p-5">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <a href="{{ url_for('reviews', MovieID=r.MovieID) }}" class="text-lg font-bold underline">{{ r.Name }}</a>
+                                <div class="mt-1 text-purple-200">{{ '★' * r.StarRating }} <span class="text-white">({{ r.StarRating }}/5)</span></div>
+                            </div>
+                            <div class="text-sm text-slate-100">{{ r.PublishedDate.strftime('%b %d, %Y') }}</div>
+                        </div>
+                        <p class="leading-relaxed">{{ r.Content }}</p>
+                        <div class="flex flex-wrap gap-3 border-t border-slate-400 pt-3">
+                            <a href="{{ url_for('reviews', MovieID=r.MovieID) }}" class="rounded-md bg-purple-300 px-3 py-2 font-semibold text-black hover:bg-purple-200">Edit review</a>
+                            <form action="{{ url_for('remove_review', review_id=r.ReviewID) }}" method="post">
+                                <input type="hidden" name="next" value="{{ request.path }}">
+                                <button type="submit" class="cursor-pointer rounded-md bg-red-300 px-3 py-2 font-semibold text-black hover:bg-red-200">Delete</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% else %}
+                    <div class="rounded-lg border border-dashed border-slate-500 p-6 text-center text-slate-300">
+                        You haven't reviewed any movies yet. Search for a movie to write your first review.
                     </div>
-                    <div class="text-sm">{{ r.PublishedDate.strftime('%b %d, %Y') }}</div>
-                    <div>{{ r.Content }}</div>
-                    <div class="flex gap-4 justify-center">
-                        <a href="{{ url_for('reviews', MovieID=r.MovieID) }}">
-                            <button type="button" class="cursor-pointer bg-purple-300 hover:bg-purple-500 text-black px-3 py-2 rounded-md">
-                                <i class="font-semibold">Edit</i>
-                            </button>
-                        </a>
-                        <form action="{{ url_for('remove_review', review_id=r.ReviewID) }}" method="post">
-                            <input type="hidden" name="next" value="{{ request.path }}">
-                            <button type="submit" class="cursor-pointer bg-red-300 hover:bg-red-900 text-black px-3 py-2 rounded-md">
-                                <i class="font-semibold">Delete</i>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-                {% else %}
-                <div>You haven't reviewed any movies yet. Search for a movie to write your first review.</div>
-                {% endfor %}
+                    {% endfor %}
+                </section>
             </div>
-        </div>
+        </section>
     </main>
-
 </body>
 
 </html>
