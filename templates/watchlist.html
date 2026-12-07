@@ -49,7 +49,7 @@
                         <td class="border-y-1 border-gray-400">
                             <a href="{{ url_for('reviews', MovieID=movie.MovieID) }}" class="underline">{{ movie.Name }}</a>
                         </td>
-                        <td class="border-y-1 border-gray-400">{{ "%.1f"|format(movie.AvgReview) }}</td>
+                        <td class="border-y-1 border-gray-400">{{ "%.1f"|format(movie.AvgReview) if movie.AvgReview else "No reviews yet" }}</td>
                         <td class="border-y-1 border-gray-400">{{ movie.ReleaseDate }}</td>
                         <td class="border-y-1 border-gray-400">
                             {% if movie.MovieID in on_list %}
@@ -92,7 +92,7 @@
                         <td class="border-y-1 border-gray-400">
                             <a href="{{ url_for('reviews', MovieID=movie.MovieID) }}" class="underline">{{ movie.Name }}</a>
                         </td>
-                        <td class="border-y-1 border-gray-400">{{ "%.1f"|format(movie.AvgReview) }}</td>
+                        <td class="border-y-1 border-gray-400">{{ "%.1f"|format(movie.AvgReview) if movie.AvgReview else "No reviews yet" }}</td>
                         <td class="border-y-1 border-gray-400">{{ movie.ReleaseDate }}</td>
                         <td class="border-y-1 border-gray-400">{{ movie.DateAdded.strftime('%b %d, %Y') }}</td>
                         <td class="border-y-1 border-gray-400">

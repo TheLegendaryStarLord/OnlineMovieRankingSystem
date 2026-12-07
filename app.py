@@ -1,4 +1,5 @@
 import os
+import requests
 from functools import wraps
 
 from dotenv import load_dotenv
@@ -28,6 +29,41 @@ def find_movies(term):
 
     return tmdb_client.search_movies(term)[:SEARCH_LIMIT]
 
+def ensure_movie(movie_id):
+    """Return the movie row, fetching it from TMDB and saving it first if we
+    have never seen it. Returns None if TMDB doesn't know the id."""
+    movie = movie_dao.get_movie(movie_id)
+    if movie is not None:
+        return movie
+    try:
+        movie_dao.save_tmdb_movie(tmdb_client.get_movie(movie_id))
+    except requests.RequestException:
+        return None
+    return movie_dao.get_movie(movie_id)
+
+
+def find_movies_for_watchlist(term):
+    """Watchlist search: TMDB results reshaped to match our Movies table, so
+    watchlist.html can read MovieID, Name, AvgReview and ReleaseDate."""
+    term = (term or "").strip()
+    if not term:
+        return []
+    try:
+        found = tmdb_client.search_movies(term)[:SEARCH_LIMIT]
+    except requests.RequestException:
+        flash("Could not reach TMDB. Please try again.")
+        return []
+
+    rows = []
+    for m in found:
+        saved = movie_dao.get_movie(m["id"])
+        rows.append({
+            "MovieID": m["id"],
+            "Name": m.get("title") or "Untitled",
+            "ReleaseDate": m.get("release_date") or "Unknown",
+            "AvgReview": saved["AvgReview"] if saved else 0,
+        })
+    return rows
 
 def login_required(view):
     """For page routes: send signed-out visitors to the sign-in page."""
@@ -294,7 +330,7 @@ def watchlist():
     can be found and added without leaving the page."""
     items = watchlist_dao.get_watchlist(session["UserID"])
     query = (request.args.get("q") or "").strip()
-    results = find_movies(query) if query else None
+    results = find_movies_for_watchlist(query) if query else None
     return render_template(
         'watchlist.html',
         watchlist=items,
@@ -308,7 +344,7 @@ def watchlist():
 @login_required
 def add_to_watchlist():
     movie_id = to_int(request.form.get("movie_id"))
-    if movie_id is None or movie_dao.get_movie(movie_id) is None:
+    if movie_id is None or ensure_movie(movie_id) is None:
         flash("That movie was not found.")
         return redirect(url_for('home'))
     watchlist_dao.add_to_watchlist(session["UserID"], movie_id)
